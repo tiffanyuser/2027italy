@@ -1,4 +1,4 @@
-const CACHE_NAME = "italy-2027-v21-pwa";
+const CACHE_NAME = "italy-2027-v22-pwa";
 const ASSETS = [
   "./",
   "./index.html",
