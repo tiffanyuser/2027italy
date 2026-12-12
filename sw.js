@@ -1,4 +1,4 @@
-const CACHE_NAME = "italy-2027-v23-pwa";
+const CACHE_NAME = "italy-2027-v24-pwa";
 const ASSETS = [
   "./",
   "./index.html",
@@ -24,6 +24,26 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  // Never intercept cross-origin requests (critical for iOS <audio> TTS streaming!)
+  if (url.origin !== self.location.origin) return;
+
+  // Network-first for HTML pages so iPhone PWA gets updates right away when online
+  const isDoc = event.request.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith(".html");
+  if (isDoc) {
+    event.respondWith(
+      fetch(event.request).then(resp => {
+        if (resp && resp.status === 200) {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+        }
+        return resp;
+      }).catch(() => caches.match(event.request).then(c => c || caches.match("./index.html")))
+    );
+    return;
+  }
+
+  // Cache-first for static icons/manifest
   event.respondWith(
     caches.match(event.request).then(cached => {
       if (cached) return cached;
@@ -33,7 +53,7 @@ self.addEventListener("fetch", event => {
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
         }
         return resp;
-      }).catch(() => caches.match("./index.html"));
+      });
     })
   );
 });

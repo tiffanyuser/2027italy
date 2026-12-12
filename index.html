@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8" />
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#f8f3e9" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -2361,21 +2362,37 @@ window.renderAllMap16=function(){
     window.speechSynthesis.addEventListener('voiceschanged', loadVoices20);
   }
 
-  // V23: Natural-Voice Speech Engine (blocks Apple novelty/Eloquence voices like Albert/Eddy, prefers clear human voices, supports 1-tap online HD TTS)
-  let audioEl20 = null;
+  // V24: iPhone PWA-Proof Speech Engine
+  // - iPhone/iPad: plays synchronous DOM <audio playsinline> directly inside tap gesture (works EVEN in iPhone Silent Mode & avoids iOS standalone PWA speechSynthesis bug!), with automatic offline fallback to system Alice/Samantha voice
+  // - Desktop: uses clean natural speechSynthesis (Google/Samantha/Alice, blocking Apple novelty voices like Albert/Eddy)
+  // - Never touches AudioContext (which hijacks AVAudioSession on iOS)
   let activeBtn20 = null;
   let watchdog20 = null;
   const BAD_VOICE_RE23 = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|fred|ralph|kathy|junior|princess|agnes|bruce|vicki|deranged|hysterical|pipe organ|novelty)\b/i;
   const isIOS23 = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+  // Create a real DOM <audio playsinline> element (much more reliable than detached new Audio() on iOS PWA)
+  let audioEl20 = document.getElementById('tts-audio24');
+  if(!audioEl20){
+    audioEl20 = document.createElement('audio');
+    audioEl20.id = 'tts-audio24';
+    audioEl20.setAttribute('playsinline', '');
+    audioEl20.setAttribute('webkit-playsinline', '');
+    audioEl20.preload = 'none';
+    audioEl20.style.display = 'none';
+    document.body.appendChild(audioEl20);
+  }
+
   function getTtsMode23(){
-    try { return localStorage.getItem('italy2027-tts-mode') || 'auto'; } catch(e){ return 'auto'; }
+    try { return localStorage.getItem('italy2027-tts-mode-v24') || 'auto'; } catch(e){ return 'auto'; }
   }
   function setTtsMode23(mode){
-    try { localStorage.setItem('italy2027-tts-mode', mode); } catch(e){}
+    try { localStorage.setItem('italy2027-tts-mode-v24', mode); } catch(e){}
     const btn = document.getElementById('tts-mode-btn23');
     if(btn){
-      btn.textContent = mode === 'online' ? '🌐 目前：標準線上人聲（點此切回自動）' : '🔊 目前：自動清晰人聲（點此切換線上人聲）';
+      btn.textContent = mode === 'offline'
+        ? '📴 目前：系統離線語音（點此切回自動清晰人聲）'
+        : (isIOS23 ? '🔊 目前：iPhone 清晰線上人聲（點此切離線語音）' : '🔊 目前：自動清晰人聲（點此切線上人聲）');
       btn.classList.toggle('is-online23', mode === 'online');
     }
   }
@@ -2410,10 +2427,8 @@ window.renderAllMap16=function(){
       if(/enhanced|premium|natural|neural|siri/i.test(name)) s += 40;
       if(/compact/i.test(name)) s -= 8;
       if(isIOS23){
-        // On iOS, prefer localService natural voices (e.g., Alice, Samantha) so it works offline reliably
         if(v.localService) s += 15;
       } else {
-        // On Desktop (Chrome/Edge/Safari), Google/Microsoft natural cloud voices sound clearest
         if(/google|natural|neural/i.test(name)) s += 35;
       }
       if(v.default && vl === targetNorm) s += 5;
@@ -2436,38 +2451,101 @@ window.renderAllMap16=function(){
 
   function cleanText20(raw){
     return String(raw || '')
-      .replace(/\s*[\/—–]\s*/g, '. ')
+      .replace(/\s*[\/—–]\s*/g, ', ')
       .replace(/\s+/g, ' ')
       .trim();
   }
 
-  function playAudioFallback20(text, lang, btn){
-    const tl = lang.toLowerCase().startsWith('en') ? 'en' : 'it';
-    const url = 'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=' + tl + '&q=' + encodeURIComponent(text);
-    try {
-      if(!audioEl20){
-        audioEl20 = new Audio();
-        audioEl20.setAttribute('playsinline', '');
-      }
-      audioEl20.pause();
-      audioEl20.volume = 1.0;
-      audioEl20.src = url;
-      audioEl20.onended = resetBtn20;
-      audioEl20.onerror = function(){
-        resetBtn20();
-        toast('目前無法播放線上語音，請確認網路連線或未開啟靜音鍵。');
-      };
-      const p = audioEl20.play();
-      if(p && p.catch){
-        p.catch(function(){
-          resetBtn20();
-          toast('請確認手機未開啟靜音鍵，並調高媒體音量。');
-        });
-      }
-    } catch(e){
-      resetBtn20();
-      toast('無法播放語音，請確認手機音量與靜音鍵設定。');
+  function speakSynth24(text, lang, btn, allowFallback){
+    if(!('speechSynthesis' in window)){
+      if(allowFallback) playAudioSync24(text, lang, btn, false);
+      else { resetBtn20(); toast('此裝置不支援離線語音，請連網後再試。'); }
+      return;
     }
+    try {
+      const synth = window.speechSynthesis;
+      loadVoices20();
+      if(synth.paused) synth.resume();
+      if(synth.speaking) synth.cancel();
+
+      const bestVoice = pickBestVoice23(cachedVoices20, lang);
+      if(cachedVoices20.length > 0 && !bestVoice && allowFallback){
+        playAudioSync24(text, lang, btn, false);
+        return;
+      }
+
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = (bestVoice && bestVoice.lang) ? bestVoice.lang : lang;
+      if(bestVoice) u.voice = bestVoice;
+      u.volume = 1.0;
+      u.rate = lang.toLowerCase().startsWith('it') ? 0.90 : 0.94;
+      u.pitch = 1.0;
+      window.__ttsUtt20 = u;
+
+      let started = false;
+      u.onstart = function(){ started = true; clearTimeout(watchdog20); };
+      u.onend = function(){ clearTimeout(watchdog20); resetBtn20(); };
+      u.onerror = function(){
+        clearTimeout(watchdog20);
+        if(!started && allowFallback){
+          playAudioSync24(text, lang, btn, false);
+        } else {
+          resetBtn20();
+        }
+      };
+
+      synth.speak(u);
+      if(allowFallback){
+        watchdog20 = setTimeout(function(){
+          if(!started && !synth.speaking){
+            try { synth.cancel(); } catch(e){}
+            playAudioSync24(text, lang, btn, false);
+          }
+        }, 900);
+      }
+    } catch(err){
+      if(allowFallback) playAudioSync24(text, lang, btn, false);
+      else resetBtn20();
+    }
+  }
+
+  function playAudioSync24(text, lang, btn, fallbackToSynth){
+    const tl = lang.toLowerCase().startsWith('en') ? 'en' : 'it';
+    // Use standard Google Translate TTS endpoints (with <meta name="referrer" content="no-referrer">)
+    const urls = [
+      'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=' + tl + '&q=' + encodeURIComponent(text),
+      'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=' + tl + '&q=' + encodeURIComponent(text)
+    ];
+    let tryIdx = 0;
+
+    function tryNext(){
+      if(tryIdx >= urls.length){
+        if(fallbackToSynth){
+          speakSynth24(text, lang, btn, false);
+        } else {
+          resetBtn20();
+          toast('目前無法播放語音，請確認手機媒體音量已調高並檢查網路。');
+        }
+        return;
+      }
+      const url = urls[tryIdx++];
+      try {
+        audioEl20.pause();
+        audioEl20.volume = 1.0;
+        audioEl20.muted = false;
+        audioEl20.src = url;
+        audioEl20.onended = resetBtn20;
+        audioEl20.onerror = function(){ tryNext(); };
+        audioEl20.load();
+        const p = audioEl20.play();
+        if(p && p.catch){
+          p.catch(function(){ tryNext(); });
+        }
+      } catch(e){
+        tryNext();
+      }
+    }
+    tryNext();
   }
 
   window.speakIosSafe20 = function(rawText, lang, btn){
@@ -2485,92 +2563,25 @@ window.renderAllMap16=function(){
       activeBtn20 = btn;
     }
 
-    // Stop any previous HTML5 audio synchronously inside user gesture
-    try {
-      if(!audioEl20){
-        audioEl20 = new Audio();
-        audioEl20.setAttribute('playsinline', '');
-      }
-      audioEl20.pause();
-    } catch(e){}
+    // Stop any previous playback cleanly
+    try { audioEl20.pause(); } catch(e){}
+    try { if('speechSynthesis' in window && window.speechSynthesis.speaking) window.speechSynthesis.cancel(); } catch(e){}
 
-    // Unlock Web Audio on iOS if suspended
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if(AC){
-        if(!window.__ac20) window.__ac20 = new AC();
-        if(window.__ac20.state === 'suspended') window.__ac20.resume().catch(()=>{});
-      }
-    } catch(e){}
+    const mode = getTtsMode23();
+    const online = (typeof navigator.onLine === 'boolean') ? navigator.onLine : true;
 
-    // If user chose Online HD voice mode, play standard Google TTS directly
-    if(getTtsMode23() === 'online'){
-      try { if('speechSynthesis' in window && window.speechSynthesis.speaking) window.speechSynthesis.cancel(); } catch(e){}
-      playAudioFallback20(text, lang, btn);
+    // On iPhone/iPad: call DOM <audio>.play() SYNCHRONOUSLY inside the tap gesture when online!
+    // This bypasses BOTH iOS standalone PWA speechSynthesis silence AND iPhone Silent Mode!
+    if(mode === 'online' || (isIOS23 && mode === 'auto' && online)){
+      playAudioSync24(text, lang, btn, true);
       return;
     }
 
-    if(!('speechSynthesis' in window)){
-      playAudioFallback20(text, lang, btn);
-      return;
-    }
-
-    try {
-      const synth = window.speechSynthesis;
-      loadVoices20();
-      if(synth.paused) synth.resume();
-      if(synth.speaking) synth.cancel();
-
-      const bestVoice = pickBestVoice23(cachedVoices20, lang);
-      // If voices are loaded but ONLY blacklisted novelty/robotic voices exist, use clean online audio fallback
-      if(cachedVoices20.length > 0 && !bestVoice){
-        playAudioFallback20(text, lang, btn);
-        return;
-      }
-
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = (bestVoice && bestVoice.lang) ? bestVoice.lang : lang;
-      if(bestVoice) u.voice = bestVoice;
-      u.volume = 1.0;
-      u.rate = lang.toLowerCase().startsWith('it') ? 0.90 : 0.94;
-      u.pitch = 1.0;
-
-      // Hold global reference to prevent iOS Safari garbage-collecting mid-speech
-      window.__ttsUtt20 = u;
-
-      let started = false;
-      u.onstart = function(){
-        started = true;
-        clearTimeout(watchdog20);
-      };
-      u.onend = function(){
-        clearTimeout(watchdog20);
-        resetBtn20();
-      };
-      u.onerror = function(){
-        clearTimeout(watchdog20);
-        if(!started){
-          playAudioFallback20(text, lang, btn);
-        } else {
-          resetBtn20();
-        }
-      };
-
-      synth.speak(u);
-
-      // Watchdog: if iOS PWA speechSynthesis silently hangs (>850ms with no start), auto-fallback to HTML5 Audio!
-      watchdog20 = setTimeout(function(){
-        if(!started && !synth.speaking){
-          try { synth.cancel(); } catch(e){}
-          playAudioFallback20(text, lang, btn);
-        }
-      }, 850);
-    } catch(err){
-      playAudioFallback20(text, lang, btn);
-    }
+    // Desktop auto mode, or offline mode: use clean natural speechSynthesis
+    speakSynth24(text, lang, btn, online && mode !== 'offline');
   };
 
-  // Override legacy say() so any other caller also uses clean speech
+  // Override legacy say() so any other caller also uses V24 speech
   say = function(s, lang){ window.speakIosSafe20(s, lang || 'it-IT', null); };
 
   // Intercept Italian phrasebook speak buttons, Daily Plan IT/EN spot buttons & TTS mode toggle
@@ -2578,9 +2589,12 @@ window.renderAllMap16=function(){
     const modeBtn = e.target.closest('#tts-mode-btn23');
     if(modeBtn){
       e.preventDefault();
-      const next = getTtsMode23() === 'online' ? 'auto' : 'online';
+      const cur = getTtsMode23();
+      const next = isIOS23
+        ? (cur === 'offline' ? 'auto' : 'offline')
+        : (cur === 'online' ? 'auto' : 'online');
       setTtsMode23(next);
-      toast(next === 'online' ? '已切換為標準線上人聲（發音最清晰，需網路）' : '已切換回自動清晰人聲（可離線使用）');
+      toast(next === 'offline' ? '已切換為系統離線語音（iPhone 需關閉靜音鍵）' : '已切換為清晰人聲模式');
       return;
     }
     const itaBtn = e.target.closest('[data-ita-speak]');
@@ -2603,7 +2617,10 @@ window.renderAllMap16=function(){
   const itaCats = document.getElementById('ita-cats');
   if(itaCats && !document.getElementById('ios-audio-tip20')){
     const curMode23 = getTtsMode23();
-    itaCats.insertAdjacentHTML('beforebegin', '<div id="ios-audio-tip20" class="ios-tip20"><div>📱 <b>發音提醒：</b>已自動過濾系統怪聲並優先選用清晰人聲；iPhone 請確認側邊未開靜音鍵。若想要最標準的線上人聲，可點下方切換（每日行程的景點發音也會同步套用）。</div><button type="button" id="tts-mode-btn23" class="tts-mode-btn23 ' + (curMode23==='online'?'is-online23':'') + '">' + (curMode23==='online'?'🌐 目前：標準線上人聲（點此切回自動）':'🔊 目前：自動清晰人聲（點此切換線上人聲）') + '</button></div>');
+    const btnText24 = curMode23 === 'offline'
+      ? '📴 目前：系統離線語音（點此切回自動清晰人聲）'
+      : (isIOS23 ? '🔊 目前：iPhone 清晰線上人聲（點此切離線語音）' : '🔊 目前：自動清晰人聲（點此切線上人聲）');
+    itaCats.insertAdjacentHTML('beforebegin', '<div id="ios-audio-tip20" class="ios-tip20"><div>📱 <b>iPhone 語音強化版（V24）：</b>在 iPhone 上有網路時已自動改用標準線上人聲（開靜音鍵也能正常出聲！），離線時自動改用系統語音。</div><button type="button" id="tts-mode-btn23" class="tts-mode-btn23 ' + (curMode23==='online'?'is-online23':'') + '">' + btnText24 + '</button></div>');
   }
 
   // V20 styles for Daily Plan IT/EN buttons & speaking state
