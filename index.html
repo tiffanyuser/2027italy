@@ -2126,6 +2126,8 @@ window.renderAllMap16=function(){
   const ITA_CATS19 = [
     ['all', '✨ 全部常用句'],
     ['greet', '👋 打招呼與禮貌'],
+    ['train', '🚆 搭車與問月台'],
+    ['ticket', '🎟 門票與景點入場'],
     ['toilet', '🚻 借廁所與問路'],
     ['food', '🍝 點餐與買冰'],
     ['kids', '🧸 親子與緊急'],
@@ -2165,7 +2167,24 @@ window.renderAllMap16=function(){
 
     // 購物與結帳
     {cat:'shop', zh:'請問這個多少錢？', it:'Quanto costa questo?', pron:'關托 科斯塔 奎斯托？', tip:'在市集、紀念品店或玩具店詢價最常用。'},
-    {cat:'shop', zh:'可以刷卡嗎？／有退稅嗎？', it:'Posso pagare con carta? / Fate il Tax Free?', pron:'波索 帕加雷 孔 卡塔？／ 法特 伊爾 塔克斯 弗里？', tip:'義大利單筆滿額退稅記得隨身帶護照正本！'}
+    {cat:'shop', zh:'可以刷卡嗎？／有退稅嗎？', it:'Posso pagare con carta? / Fate il Tax Free?', pron:'波索 帕加雷 孔 卡塔？／ 法特 伊爾 塔克斯 弗里？', tip:'義大利單筆滿額退稅記得隨身帶護照正本！'},
+
+    // 搭車與問月台
+    {cat:'train', zh:'請問這班火車在第幾月台？', it:'Scusi, da quale binario parte questo treno?', pron:'斯庫齊，達 夸雷 比納里奧 帕爾特 奎斯托 特雷諾？', tip:'義大利車站月台叫 Binario，通常開車前 10–15 分鐘才會在電子看板公布！'},
+    {cat:'train', zh:'請問這班車有到佛羅倫斯嗎？', it:'Questo treno va a Firenze?', pron:'奎斯托 特雷諾 瓦 阿 菲倫澤？', tip:'上車前再次確認最安心；威尼斯說 Venezia（威內齊亞）、米蘭說 Milano（米蘭諾）、羅馬說 Roma。'},
+    {cat:'train', zh:'請問這是往中央車站的月台嗎？', it:'È questo il binario per la stazione centrale?', pron:'耶 奎斯托 伊爾 比納里奧 佩爾 拉 斯塔齊歐內 琴特拉雷？', tip:'搭機場快線或轉車時直接指著月台問最清楚。'},
+    {cat:'train', zh:'請問這張車票需要先打票嗎？', it:'Devo convalidare questo biglietto?', pron:'德沃 孔瓦利達雷 奎斯托 比列托？', tip:'Italo 與紅箭高速列車電子票免打票；但區域火車紙本票或公車票上車前要找打卡機打票。'},
+    {cat:'train', zh:'請問這是我們的座位嗎？', it:'Questi sono i nostri posti?', pron:'奎斯提 索諾 伊 諾斯崔 波斯提？', tip:'車廂叫 Carrozza、座位叫 Posto；對號座遇到有人坐錯位置時禮貌確認。'},
+    {cat:'train', zh:'下一站是哪裡？／我們要在這站下車', it:'Qual è la prossima fermata? / Scendiamo qui.', pron:'夸雷 拉 普羅西馬 費爾馬塔？／ 仙迪阿莫 奎。', tip:'搭威尼斯水上巴士（Vaporetto）或羅馬公車時超實用！'},
+
+    // 門票與景點入場
+    {cat:'ticket', zh:'我們有網路預約門票，請問要從哪裡排隊？', it:"Abbiamo i biglietti prenotati online. Dov'è l'ingresso?", pron:'阿比阿莫 伊 比列提 普雷諾塔提 翁賴恩。多維 林格雷索？', tip:'梵蒂岡、學院美術館、聖馬可大教堂、米蘭大教堂都有已預約專屬通道，問這句省去排錯隊！'},
+    {cat:'ticket', zh:'這是我們的預約門票', it:'Ecco la nostra prenotazione.', pron:'耶科 拉 諾斯查 普雷諾塔齊歐內。', tip:'出示手機 QR Code 或紙本訂單時說這句，工作人員馬上就能引導。'},
+    {cat:'ticket', zh:'小朋友四歲，請問需要買門票嗎？', it:'Il bambino ha quattro anni. Deve pagare il biglietto?', pron:'伊爾 班比諾 阿 夸托 安尼。德維 帕加雷 伊爾 比列托？', tip:'多數博物館幼童免費，但有些場館仍需在櫃檯換取「免費幼童票」，進場前確認最保險！'},
+    {cat:'ticket', zh:'請問推車可以帶進去嗎？推車要放哪裡？', it:'Posso entrare con il passeggino? Dove posso lasciarlo?', pron:'波索 恩查雷 孔 伊爾 帕塞吉諾？多維 波索 拉夏洛？', tip:'競技場、梵蒂岡、聖彼得圓頂與《最後的晚餐》常有推車或大背包寄放規定。'},
+    {cat:'ticket', zh:'請問寄物處在哪裡？', it:"Dov'è il guardaroba, per favore?", pron:'多維 伊爾 瓜達羅巴，佩爾 法沃雷？', tip:'大背包、折疊傘或推車需寄放時找 Guardaroba（寄物處）。'},
+    {cat:'ticket', zh:'請問有中文或英文的語音導覽嗎？', it:"Avete un'audioguida in cinese o in inglese?", pron:'阿維特 烏鬧迪奧圭達 硬 奇內塞 歐 硬 硬格雷塞？', tip:'鳳凰劇院、總督府與各大博物館租借語音導覽時使用。'},
+    {cat:'ticket', zh:'請問這裡可以拍照嗎？', it:'Si possono fare foto qui?', pron:'西 波索諾 法雷 福托 奎？', tip:'西斯汀禮拜堂禁止拍照，多數美術館禁止閃光燈（senza flash），問一下最安心！'}
   ];
 
   let itaCat19 = 'all';
@@ -2342,10 +2361,68 @@ window.renderAllMap16=function(){
     window.speechSynthesis.addEventListener('voiceschanged', loadVoices20);
   }
 
-  // Shared HTML5 Audio element unlocked inside user click for iOS PWA fallback
+  // V23: Natural-Voice Speech Engine (blocks Apple novelty/Eloquence voices like Albert/Eddy, prefers clear human voices, supports 1-tap online HD TTS)
   let audioEl20 = null;
   let activeBtn20 = null;
   let watchdog20 = null;
+  const BAD_VOICE_RE23 = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|fred|ralph|kathy|junior|princess|agnes|bruce|vicki|deranged|hysterical|pipe organ|novelty)\b/i;
+  const isIOS23 = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  function getTtsMode23(){
+    try { return localStorage.getItem('italy2027-tts-mode') || 'auto'; } catch(e){ return 'auto'; }
+  }
+  function setTtsMode23(mode){
+    try { localStorage.setItem('italy2027-tts-mode', mode); } catch(e){}
+    const btn = document.getElementById('tts-mode-btn23');
+    if(btn){
+      btn.textContent = mode === 'online' ? '🌐 目前：標準線上人聲（點此切回自動）' : '🔊 目前：自動清晰人聲（點此切換線上人聲）';
+      btn.classList.toggle('is-online23', mode === 'online');
+    }
+  }
+
+  function pickBestVoice23(voices, lang){
+    if(!voices || !voices.length) return null;
+    const prefix = lang.slice(0,2).toLowerCase();
+    const targetNorm = lang.toLowerCase().replace('_','-');
+    const candidates = voices.filter(v => {
+      const vl = (v.lang || '').toLowerCase().replace('_','-');
+      if(!vl.startsWith(prefix)) return false;
+      if(BAD_VOICE_RE23.test(v.name || '')) return false;
+      return true;
+    });
+    if(!candidates.length) return null;
+
+    const preferredNames = prefix === 'en'
+      ? ['google us english', 'samantha', 'ava', 'allison', 'zoe', 'nicky', 'karen', 'daniel', 'serena', 'siri', 'microsoft jenny', 'microsoft aria', 'microsoft guy', 'google uk english']
+      : ['google italiano', 'alice', 'federica', 'luca', 'paola', 'siri', 'microsoft elsa', 'microsoft isabella', 'microsoft diego'];
+
+    function scoreVoice(v){
+      let s = 0;
+      const name = (v.name || '').toLowerCase();
+      const vl = (v.lang || '').toLowerCase().replace('_','-');
+      if(vl === targetNorm) s += 20;
+      for(let i = 0; i < preferredNames.length; i++){
+        if(name.includes(preferredNames[i])){
+          s += (100 - i * 4);
+          break;
+        }
+      }
+      if(/enhanced|premium|natural|neural|siri/i.test(name)) s += 40;
+      if(/compact/i.test(name)) s -= 8;
+      if(isIOS23){
+        // On iOS, prefer localService natural voices (e.g., Alice, Samantha) so it works offline reliably
+        if(v.localService) s += 15;
+      } else {
+        // On Desktop (Chrome/Edge/Safari), Google/Microsoft natural cloud voices sound clearest
+        if(/google|natural|neural/i.test(name)) s += 35;
+      }
+      if(v.default && vl === targetNorm) s += 5;
+      return s;
+    }
+
+    candidates.sort((a, b) => scoreVoice(b) - scoreVoice(a));
+    return candidates[0];
+  }
 
   function resetBtn20(){
     if(activeBtn20){
@@ -2359,7 +2436,7 @@ window.renderAllMap16=function(){
 
   function cleanText20(raw){
     return String(raw || '')
-      .replace(/[\/—–]/g, ', ')
+      .replace(/\s*[\/—–]\s*/g, '. ')
       .replace(/\s+/g, ' ')
       .trim();
   }
@@ -2373,17 +2450,18 @@ window.renderAllMap16=function(){
         audioEl20.setAttribute('playsinline', '');
       }
       audioEl20.pause();
+      audioEl20.volume = 1.0;
       audioEl20.src = url;
       audioEl20.onended = resetBtn20;
       audioEl20.onerror = function(){
         resetBtn20();
-        toast('目前無法播放語音，請確認 iPhone 未開啟靜音鍵並調高音量。');
+        toast('目前無法播放線上語音，請確認網路連線或未開啟靜音鍵。');
       };
       const p = audioEl20.play();
       if(p && p.catch){
         p.catch(function(){
           resetBtn20();
-          toast('請確認 iPhone 未開啟靜音鍵，並調高媒體音量。');
+          toast('請確認手機未開啟靜音鍵，並調高媒體音量。');
         });
       }
     } catch(e){
@@ -2407,7 +2485,7 @@ window.renderAllMap16=function(){
       activeBtn20 = btn;
     }
 
-    // Unlock HTML5 Audio synchronously inside the tap gesture so fallback works on iOS
+    // Stop any previous HTML5 audio synchronously inside user gesture
     try {
       if(!audioEl20){
         audioEl20 = new Audio();
@@ -2425,6 +2503,13 @@ window.renderAllMap16=function(){
       }
     } catch(e){}
 
+    // If user chose Online HD voice mode, play standard Google TTS directly
+    if(getTtsMode23() === 'online'){
+      try { if('speechSynthesis' in window && window.speechSynthesis.speaking) window.speechSynthesis.cancel(); } catch(e){}
+      playAudioFallback20(text, lang, btn);
+      return;
+    }
+
     if(!('speechSynthesis' in window)){
       playAudioFallback20(text, lang, btn);
       return;
@@ -2434,22 +2519,21 @@ window.renderAllMap16=function(){
       const synth = window.speechSynthesis;
       loadVoices20();
       if(synth.paused) synth.resume();
-      // Only cancel when actually speaking; unconditional cancel() breaks iOS Safari/PWA!
       if(synth.speaking) synth.cancel();
 
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang;
-      u.volume = 1.0;
-      u.rate = lang.toLowerCase().startsWith('it') ? 0.86 : 0.90;
-      u.pitch = 1.0;
+      const bestVoice = pickBestVoice23(cachedVoices20, lang);
+      // If voices are loaded but ONLY blacklisted novelty/robotic voices exist, use clean online audio fallback
+      if(cachedVoices20.length > 0 && !bestVoice){
+        playAudioFallback20(text, lang, btn);
+        return;
+      }
 
-      // Prefer verified localService voice on iOS; avoid broken cloud voices
-      const prefix = lang.slice(0,2).toLowerCase();
-      const targetNorm = lang.toLowerCase().replace('_','-');
-      const localExact = cachedVoices20.find(v => v.localService && v.lang.toLowerCase().replace('_','-') === targetNorm);
-      const localPref = cachedVoices20.find(v => v.localService && v.lang.toLowerCase().startsWith(prefix));
-      if(localExact) u.voice = localExact;
-      else if(localPref) u.voice = localPref;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = (bestVoice && bestVoice.lang) ? bestVoice.lang : lang;
+      if(bestVoice) u.voice = bestVoice;
+      u.volume = 1.0;
+      u.rate = lang.toLowerCase().startsWith('it') ? 0.90 : 0.94;
+      u.pitch = 1.0;
 
       // Hold global reference to prevent iOS Safari garbage-collecting mid-speech
       window.__ttsUtt20 = u;
@@ -2486,11 +2570,19 @@ window.renderAllMap16=function(){
     }
   };
 
-  // Override legacy say() so any other caller also uses iOS-safe speech
+  // Override legacy say() so any other caller also uses clean speech
   say = function(s, lang){ window.speakIosSafe20(s, lang || 'it-IT', null); };
 
-  // Intercept Italian phrasebook speak buttons & Daily Plan IT/EN spot buttons in capture phase
+  // Intercept Italian phrasebook speak buttons, Daily Plan IT/EN spot buttons & TTS mode toggle
   document.addEventListener('click', function(e){
+    const modeBtn = e.target.closest('#tts-mode-btn23');
+    if(modeBtn){
+      e.preventDefault();
+      const next = getTtsMode23() === 'online' ? 'auto' : 'online';
+      setTtsMode23(next);
+      toast(next === 'online' ? '已切換為標準線上人聲（發音最清晰，需網路）' : '已切換回自動清晰人聲（可離線使用）');
+      return;
+    }
     const itaBtn = e.target.closest('[data-ita-speak]');
     if(itaBtn){
       e.preventDefault();
@@ -2510,7 +2602,8 @@ window.renderAllMap16=function(){
   // Add subtle iPhone sound tip bar to #page-italian
   const itaCats = document.getElementById('ita-cats');
   if(itaCats && !document.getElementById('ios-audio-tip20')){
-    itaCats.insertAdjacentHTML('beforebegin', '<div id="ios-audio-tip20" class="ios-tip20">📱 <b>iPhone 聽發音提醒：</b>請確認機身側邊未開啟靜音鍵，並調高媒體音量；若離線語音無聲會自動切換線上發音。</div>');
+    const curMode23 = getTtsMode23();
+    itaCats.insertAdjacentHTML('beforebegin', '<div id="ios-audio-tip20" class="ios-tip20"><div>📱 <b>發音提醒：</b>已自動過濾系統怪聲並優先選用清晰人聲；iPhone 請確認側邊未開靜音鍵。若想要最標準的線上人聲，可點下方切換（每日行程的景點發音也會同步套用）。</div><button type="button" id="tts-mode-btn23" class="tts-mode-btn23 ' + (curMode23==='online'?'is-online23':'') + '">' + (curMode23==='online'?'🌐 目前：標準線上人聲（點此切回自動）':'🔊 目前：自動清晰人聲（點此切換線上人聲）') + '</button></div>');
   }
 
   // V20 styles for Daily Plan IT/EN buttons & speaking state
@@ -2520,6 +2613,8 @@ window.renderAllMap16=function(){
     .speak-btn20:hover,.speak-btn20:active{background:#F6B84C!important;border-color:#1E2B37!important}
     .speak-btn20.is-speaking20,.ita-speak19.is-speaking20{background:#E56B4E!important;color:#FFFDF8!important;border-color:#1E2B37!important}
     .ios-tip20{font-size:12px;color:#5D6960;background:#FBF5E6;border:1px solid #E5D9BC;border-radius:14px;padding:9px 13px;margin:10px 0 4px;line-height:1.5}
+    .tts-mode-btn23{margin-top:8px;padding:6px 12px;border-radius:999px;border:1.5px solid #D9C9A3;background:#FFFDF8;color:#1E2B37;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+    .tts-mode-btn23.is-online23{background:#1E2B37;color:#FFFDF8;border-color:#1E2B37}
   `;
   document.head.appendChild(css20);
 
